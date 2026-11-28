@@ -1,7 +1,18 @@
-version = "0.7.1"
-description = "Chat input, message and user commands in one plugin."
+version = "1.0.0"
+description = "Slash, message and user commands in one plugin."
 
 aliucord {
-    changelog.set("Test build")
+    changelog.set(
+        """
+        # 1.0.0
+        * Initial release
+        * Includes a fix so slash commands from apps show up and run
+        * Run message commands from the Apps option when you long-press a message
+        * Run user commands from the Apps option in the user actions menu
+        * Message and user command menus include app search
+        * Turn off other slash command fixes and MessageApps to avoid conflicts or duplicate options
+        * Restart Aliucord after installing, updating, enabling or disabling
+        """.trimIndent(),
+    )
     deploy.set(false)
 }
