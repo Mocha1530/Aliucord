@@ -101,6 +101,7 @@ internal class CommandApi(private val expectedToken: String, private val enabled
             val isBotDm = channel.D() == 1 &&
                 botId != 0L &&
                 (channel.y()?.contains(botId) == true || channel.z()?.any { it.id == botId } == true)
+            com.aliucord.Logger("AppCommands").info("DM type=${channel.D()} appId=${app.optString("id")} bot_id=${app.opt("bot_id")} botObjectId=${app.optJSONObject("bot")?.opt("id")} botId=$botId recipientIds=${channel.y()} recipients=${channel.z()?.map { it.id }} isBotDm=$isBotDm")
             if (isBotDm) 1 else 2
         }
         val contexts = command.optJSONArray("contexts")
