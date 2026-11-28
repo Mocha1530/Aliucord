@@ -18,5 +18,5 @@ aliucord {
         * Restart Aliucord after installing or updating, or changing the slash command setting
         """.trimIndent(),
     )
-    deploy.set(false)
+    deploy.set(true)
 }
