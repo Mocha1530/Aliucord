@@ -1,4 +1,4 @@
-package com.github.mocha1530.UserMenu
+package com.github.mocha1530
 
 import android.view.View
 import android.widget.LinearLayout

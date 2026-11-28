@@ -1,4 +1,4 @@
-package com.githubMessageApp.AppsPage
+package com.githubMessageApp
 
 // CC: yutaplug's MessageApps
 
