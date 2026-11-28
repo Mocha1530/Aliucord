@@ -1,4 +1,4 @@
-package com.github.mocha1530
+package com.githubMessageApp.AppsPage
 
 // CC: yutaplug's MessageApps
 

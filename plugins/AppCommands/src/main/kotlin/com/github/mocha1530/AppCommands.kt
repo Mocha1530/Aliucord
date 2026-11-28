@@ -1,4 +1,4 @@
-package com.github.mocha1530
+package com.github.mocha1530.AppCommands
 
 // CC: yutaplug's MessageApps
 
@@ -18,7 +18,7 @@ import java.util.WeakHashMap
 
 @AliucordPlugin
 class AppCommands : Plugin() {
-    private val rows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
+    internal val rows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val pages = Collections.newSetFromMap(WeakHashMap<AppsPage, Boolean>())
     private val rowId = View.generateViewId()
 
@@ -28,6 +28,7 @@ class AppCommands : Plugin() {
 
     override fun start(context: Context) {
         active = true
+        patchUserMenu(patcher)
         patcher.patch(
             WidgetChatListActions::class.java.getDeclaredMethod(
                 "configureUI",
