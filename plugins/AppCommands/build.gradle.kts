@@ -1,9 +1,12 @@
-version = "1.0.0"
+version = "1.0.1"
 description = "Slash, message and user commands in one plugin."
 
 aliucord {
     changelog.set(
         """
+        # 1.0.1
+        * Auto Updater Test
+
         # 1.0.0
         * Initial release
         * Includes a fix so slash commands from apps show up and run
