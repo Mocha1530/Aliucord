@@ -15,7 +15,9 @@ import com.lytefast.flexinput.R
 
 private const val ROW_TAG = "AppCommands:userApps"
 private const val EXTRA_CHANNEL_ID = "com.discord.intent.extra.EXTRA_CHANNEL_ID"
+private const val HOME_SCREEN = "com.discord.widgets.home.WidgetHome"
 
+// Menu hook based on the IgnoreFeature plugin
 internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
     patcher.after<UserActionsDialog>("onViewBound", View::class.java) {
         val dialog = it.thisObject as UserActionsDialog
@@ -44,15 +46,7 @@ internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
                 rows.add(view)
             }
 
-        // The channel the profile was opened from (0 if none)
-        val arguments = (it.thisObject as? Fragment)?.arguments
-        val channelId = arguments?.getLong(EXTRA_CHANNEL_ID, 0L) ?: 0L
-        ScreenProbe.log(channelId)
-        val channel = if (channelId != 0L) {
-            StoreStream.getChannels().getChannel(channelId)
-        } else {
-            null
-        }
+        val channel = findChannel(it.thisObject as? Fragment)
 
         if (channel == null) {
             row.visibility = View.GONE
@@ -62,12 +56,25 @@ internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
             row.setOnClickListener {
                 if (!active) return@setOnClickListener
                 val userId = dialog.h().l
-                val target = MessageTarget(channelId, channel.i(), userId, 2)
+                val target = MessageTarget(channel.k(), channel.i(), userId, 2)
                 val page = AppsPage(this@patchUserMenu, target)
                 register(page)
                 Utils.openPageWithProxy(list.context, page)
                 dialog.dismiss()
             }
         }
+    }
+}
+
+// Where a user command should run, or null if we can't tell
+private fun findChannel(menu: Fragment?) = run {
+    val menuChannelId = menu?.arguments?.getLong(EXTRA_CHANNEL_ID, 0L) ?: 0L
+    if (menuChannelId != 0L) {
+        StoreStream.getChannels().getChannel(menuChannelId)
+    } else if (menu?.parentFragment?.javaClass?.name == HOME_SCREEN) {
+        // Opened over the home screen: only fall back to a DM or group DM
+        StoreStream.getChannelsSelected().selectedChannel?.takeIf { it.i() == 0L }
+    } else {
+        null
     }
 }
