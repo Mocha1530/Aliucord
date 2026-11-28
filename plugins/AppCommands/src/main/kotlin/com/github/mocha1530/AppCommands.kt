@@ -16,7 +16,7 @@ import com.discord.widgets.chat.list.actions.WidgetChatListActions
 import java.util.Collections
 import java.util.WeakHashMap
 
-@AliucordPlugin
+@AliucordPlugin(requiresRestart = true)
 class AppCommands : Plugin() {
     internal val rows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val pages = Collections.newSetFromMap(WeakHashMap<AppsPage, Boolean>())
@@ -29,6 +29,11 @@ class AppCommands : Plugin() {
     override fun start(context: Context) {
         active = true
         patchUserMenu(patcher)
+        try {
+            com.github.mocha1530.slash.SlashFix.start(context, logger)
+        } catch (e: Throwable) {
+            logger.error("Failed to start slash command fix", e)
+        }
         patcher.patch(
             WidgetChatListActions::class.java.getDeclaredMethod(
                 "configureUI",
