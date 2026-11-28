@@ -1,6 +1,7 @@
 package com.github.mocha1530
 
-import android.app.AlertDialog
+// CC: yutaplug's MessageApps
+
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -12,13 +13,21 @@ import com.aliucord.annotations.AliucordPlugin
 import com.aliucord.entities.Plugin
 import com.aliucord.patcher.Hook
 import com.discord.widgets.chat.list.actions.WidgetChatListActions
+import java.util.Collections
+import java.util.WeakHashMap
 
-// Message menu hook adapted from yutaplug's MessageApps
 @AliucordPlugin
 class AppCommands : Plugin() {
+    private val rows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
+    private val pages = Collections.newSetFromMap(WeakHashMap<AppsPage, Boolean>())
     private val rowId = View.generateViewId()
 
+    @Volatile
+    internal var active = false
+        private set
+
     override fun start(context: Context) {
+        active = true
         patcher.patch(
             WidgetChatListActions::class.java.getDeclaredMethod(
                 "configureUI",
@@ -27,91 +36,86 @@ class AppCommands : Plugin() {
             Hook { call ->
                 val actions = call.thisObject as WidgetChatListActions
                 val model = call.args[0] as WidgetChatListActions.Model
+                val channel = model.channel ?: return@Hook
                 val container = actions.view?.findViewById<LinearLayout>(
                     Utils.getResId("dialog_chat_actions_container", "id"),
                 ) ?: return@Hook
 
-                val row = container.findViewById<TextView>(rowId)
-                    ?: createRow(container)
+                val row = container.findViewById<TextView>(rowId) ?: run {
+                    val template = LayoutInflater.from(container.context).inflate(
+                        Utils.getResId("widget_chat_list_actions", "layout"),
+                        null,
+                    ) as ViewGroup
+                    val native = template.findViewById<TextView>(
+                        Utils.getResId("dialog_chat_actions_reply", "id"),
+                    )
+                    (native.parent as ViewGroup).removeView(native)
+                    native.id = rowId
+                    native.text = "Apps"
 
+                    val icon = androidx.core.content.ContextCompat.getDrawable(
+                        container.context,
+                        Utils.getResId("ic_slash_command_24dp", "drawable"),
+                    )
+                    val arrow = androidx.core.content.ContextCompat.getDrawable(
+                        container.context,
+                        Utils.getResId("exo_ic_chevron_right", "drawable"),
+                    )
+                    native.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        icon,
+                        null,
+                        arrow,
+                        null,
+                    )
+
+                    val pin = container.findViewById<View>(
+                        Utils.getResId("dialog_chat_actions_pin", "id"),
+                    )
+                    val insertion = if (pin == null) {
+                        container.childCount
+                    } else {
+                        container.indexOfChild(pin) + 1
+                    }
+                    container.addView(native, insertion)
+                    rows.add(native)
+                    native
+                }
+
+                row.visibility = if (model.message.isLocal || model.message.id <= 0L) {
+                    View.GONE
+                } else {
+                    View.VISIBLE
+                }
                 row.setOnClickListener {
-                    val channel = model.channel ?: return@setOnClickListener
+                    if (!active) return@setOnClickListener
+                    val page = AppsPage(
+                        this,
+                        MessageTarget(
+                            channel.k(),
+                            channel.i(),
+                            model.message.id,
+                        ),
+                    )
+                    pages.add(page)
+                    Utils.openPageWithProxy(container.context, page)
                     actions.dismiss()
-                    openCommands(channel.i(), channel.k(), model.message.id, 3)
                 }
             },
         )
     }
 
-    private fun openCommands(guildId: Long, channelId: Long, targetId: Long, type: Int) {
-        Utils.showToast("Loading commands...")
-        Utils.threadPool.execute {
-            try {
-                val commands = CommandLoader.load(guildId, channelId, type)
-                Utils.mainThread.post {
-                    if (commands.isEmpty()) {
-                        Utils.showToast("No commands found")
-                    } else {
-                        showPicker(commands, guildId, channelId, targetId)
-                    }
-                }
-            } catch (e: Throwable) {
-                logger.error("Failed to load commands", e)
-                Utils.mainThread.post { Utils.showToast("Failed to load. Check the debug log.") }
-            }
-        }
-    }
-
-    private fun showPicker(
-        commands: List<CommandInfo>,
-        guildId: Long,
-        channelId: Long,
-        targetId: Long,
-    ) {
-        val labels: Array<CharSequence> = commands
-            .map { "${it.raw.getString("name")} (${it.appName})" }
-            .toTypedArray()
-
-        AlertDialog.Builder(Utils.appActivity)
-            .setTitle("Apps")
-            .setItems(labels) { _, position ->
-                send(commands[position], guildId, channelId, targetId)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun send(command: CommandInfo, guildId: Long, channelId: Long, targetId: Long) {
-        Utils.threadPool.execute {
-            val message = try {
-                CommandLoader.execute(guildId, channelId, targetId, command)
-                "Command sent"
-            } catch (e: Throwable) {
-                logger.error("Failed to run command", e)
-                "Failed to send. Check the debug log."
-            }
-            Utils.mainThread.post { Utils.showToast(message) }
-        }
-    }
-
-    private fun createRow(container: LinearLayout): TextView {
-        val template = LayoutInflater.from(container.context).inflate(
-            Utils.getResId("widget_chat_list_actions", "layout"),
-            null,
-        ) as ViewGroup
-        val row = template.findViewById<TextView>(
-            Utils.getResId("dialog_chat_actions_reply", "id"),
-        )
-        (row.parent as ViewGroup).removeView(row)
-        row.id = rowId
-        row.text = "Apps"
-        row.visibility = View.VISIBLE
-        row.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
-        container.addView(row)
-        return row
+    internal fun register(page: AppsPage) {
+        pages.add(page)
     }
 
     override fun stop(context: Context) {
+        active = false
         patcher.unpatchAll()
+        rows.toList().forEach {
+            (it.parent as? ViewGroup)?.removeView(it)
+        }
+        rows.clear()
+        pages.toList().forEach { it.close() }
+        pages.clear()
     }
 }
