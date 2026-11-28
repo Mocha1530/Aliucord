@@ -19,7 +19,7 @@ class AppCommands : Plugin() {
     override fun start(context: Context) {
         patcher.patch(
             WidgetChatListActions::class.java.getDeclaredMethod(
-                "configuredUI",
+                "configureUI",
                 WidgetChatListActions.Model::class.java,
             ),
             Hook { call ->
