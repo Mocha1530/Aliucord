@@ -11,7 +11,7 @@ import com.aliucord.patcher.after
 import com.discord.stores.StoreStream
 import java.lang.reflect.Modifier
 
-// Temporary: delete once the channel is fixed
+// Temporary
 internal object ContextProbe {
     fun run(patcher: PatcherAPI, logger: Logger) {
         // The user actions menu
@@ -27,7 +27,6 @@ internal object ContextProbe {
             }
         }
 
-        // The profile popup (class name not confirmed yet)
         try {
             val sheet = Class.forName("com.discord.widgets.user.usersheet.WidgetUserSheet")
             patcher.patch(
