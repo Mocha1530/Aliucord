@@ -47,6 +47,7 @@ internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
         // The channel the profile was opened from (0 if none)
         val arguments = (it.thisObject as? Fragment)?.arguments
         val channelId = arguments?.getLong(EXTRA_CHANNEL_ID, 0L) ?: 0L
+        ScreenProbe.log(channelId)
         val channel = if (channelId != 0L) {
             StoreStream.getChannels().getChannel(channelId)
         } else {
