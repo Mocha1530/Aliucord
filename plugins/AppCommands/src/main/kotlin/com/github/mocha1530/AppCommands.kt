@@ -18,6 +18,11 @@ import java.util.WeakHashMap
 
 @AliucordPlugin(requiresRestart = true)
 class AppCommands : Plugin() {
+    init {
+        settingsTab = SettingsTab(PluginSettings::class.java, SettingsTab.Type.BOTTOM_SHEET)
+            .withArgs(settings)
+    }
+
     internal val rows = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private val pages = Collections.newSetFromMap(WeakHashMap<AppsPage, Boolean>())
     private val rowId = View.generateViewId()
@@ -30,7 +35,7 @@ class AppCommands : Plugin() {
         active = true
         patchUserMenu(patcher)
         try {
-            com.github.mocha1530.slash.SlashFix.start(context, logger)
+            if (settings.getBool("slashCommands", true)) com.github.mocha1530.slash.SlashFix.start(context, logger)
         } catch (e: Throwable) {
             logger.error("Failed to start slash command fix", e)
         }
@@ -87,7 +92,7 @@ class AppCommands : Plugin() {
                     native
                 }
 
-                row.visibility = if (model.message.isLocal || model.message.id <= 0L) {
+                row.visibility = if (!settings.getBool("messageCommands", true) || model.message.isLocal || model.message.id <= 0L) {
                     View.GONE
                 } else {
                     View.VISIBLE

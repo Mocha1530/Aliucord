@@ -47,7 +47,7 @@ internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
 
         val channel = findChannel(it.thisObject as? Fragment)
 
-        if (channel == null) {
+        if (channel == null || !this@patchUserMenu.settings.getBool("userCommands", true)) {
             row.visibility = View.GONE
             row.setOnClickListener(null)
         } else {
