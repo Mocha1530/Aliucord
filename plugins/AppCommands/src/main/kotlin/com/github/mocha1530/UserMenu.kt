@@ -17,7 +17,6 @@ private const val ROW_TAG = "AppCommands:userApps"
 private const val EXTRA_CHANNEL_ID = "com.discord.intent.extra.EXTRA_CHANNEL_ID"
 private const val HOME_SCREEN = "com.discord.widgets.home.WidgetHome"
 
-// Menu hook based on the IgnoreFeature plugin
 internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
     patcher.after<UserActionsDialog>("onViewBound", View::class.java) {
         val dialog = it.thisObject as UserActionsDialog
