@@ -50,7 +50,7 @@ internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
                 return@setOnClickListener
             }
             val userId = dialog.h().l
-            val page = AppsPage(this, MessageTarget(channel.k(), channel.i(), userId, 2))
+            val page = AppsPage(this@patchUserMenu, MessageTarget(channel.k(), channel.i(), userId, 2))
             register(page)
             Utils.openPageWithProxy(list.context, page)
             dialog.dismiss()
