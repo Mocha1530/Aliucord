@@ -1,4 +1,4 @@
-package com.github.mocha1530
+package com.github.mocha1530.UserMenu
 
 import android.view.View
 import android.widget.LinearLayout
@@ -14,7 +14,6 @@ import com.lytefast.flexinput.R
 
 private const val ROW_TAG = "AppCommands:userApps"
 
-// Menu hook based on the IgnoreFeature plugin
 internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
     patcher.after<UserActionsDialog>("onViewBound", View::class.java) {
         val dialog = it.thisObject as UserActionsDialog
