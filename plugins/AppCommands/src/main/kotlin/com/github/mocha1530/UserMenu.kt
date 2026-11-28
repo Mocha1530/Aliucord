@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import b.a.a.d.a as UserActionsDialog
 import com.aliucord.Utils
 import com.aliucord.api.PatcherAPI
@@ -13,6 +14,7 @@ import com.discord.utilities.color.ColorCompat
 import com.lytefast.flexinput.R
 
 private const val ROW_TAG = "AppCommands:userApps"
+private const val EXTRA_CHANNEL_ID = "com.discord.intent.extra.EXTRA_CHANNEL_ID"
 
 internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
     patcher.after<UserActionsDialog>("onViewBound", View::class.java) {
@@ -42,18 +44,29 @@ internal fun AppCommands.patchUserMenu(patcher: PatcherAPI) {
                 rows.add(view)
             }
 
-        row.setOnClickListener {
-            if (!active) return@setOnClickListener
-            val channel = StoreStream.getChannelsSelected().selectedChannel
-            if (channel == null) {
-                Utils.showToast("Open a server channel or DM first")
-                return@setOnClickListener
+        // The channel the profile was opened from (0 if none)
+        val arguments = (it.thisObject as? Fragment)?.arguments
+        val channelId = arguments?.getLong(EXTRA_CHANNEL_ID, 0L) ?: 0L
+        val channel = if (channelId != 0L) {
+            StoreStream.getChannels().getChannel(channelId)
+        } else {
+            null
+        }
+
+        if (channel == null) {
+            row.visibility = View.GONE
+            row.setOnClickListener(null)
+        } else {
+            row.visibility = View.VISIBLE
+            row.setOnClickListener {
+                if (!active) return@setOnClickListener
+                val userId = dialog.h().l
+                val target = MessageTarget(channelId, channel.i(), userId, 2)
+                val page = AppsPage(this@patchUserMenu, target)
+                register(page)
+                Utils.openPageWithProxy(list.context, page)
+                dialog.dismiss()
             }
-            val userId = dialog.h().l
-            val page = AppsPage(this@patchUserMenu, MessageTarget(channel.k(), channel.i(), userId, 2))
-            register(page)
-            Utils.openPageWithProxy(list.context, page)
-            dialog.dismiss()
         }
     }
 }

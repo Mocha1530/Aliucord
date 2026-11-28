@@ -29,7 +29,6 @@ class AppCommands : Plugin() {
     override fun start(context: Context) {
         active = true
         patchUserMenu(patcher)
-        ContextProbe.run(patcher, logger)
         patcher.patch(
             WidgetChatListActions::class.java.getDeclaredMethod(
                 "configureUI",

@@ -1,4 +1,4 @@
-version = "0.6.2"
+version = "0.6.4"
 description = "Chat input, message and user commands in one plugin."
 
 aliucord {
