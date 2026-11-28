@@ -32,8 +32,23 @@ class AppCommands : Plugin() {
                 val row = container.findViewById<TextView>(rowId) ?: createRow(container)
 
                 row.setOnClickListener {
-                    Utils.showToast("Message ID: ${model.message.id}")
+                    val channel = model.channel ?: return@setOnClickListener
+                    val guildId = channel.i()
+                    val channelId = channel.k()
                     actions.dismiss()
+                    Utils.showToast("Loading commands...")
+                    
+                    Utils.threadPool.execute {
+                        val message = try {
+                            val names = CommandLoader.load(guildId, channelId, 3)
+                            logger.info("Message commands: ${names.joinToString()}")
+                            "Found ${names.size}: ${names.take(3).joinToString()}"
+                        } catch (e: Throwable) {
+                            logger.error("Failed to load commands", e)
+                            "Failed to load. Check the debug log."
+                        }
+                        Utils.mainThread.post { Utils.showToast(message) }
+                    }
                 }
             },
         )
