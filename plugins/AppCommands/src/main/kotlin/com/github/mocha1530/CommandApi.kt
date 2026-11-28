@@ -47,7 +47,6 @@ internal class CommandApi(private val expectedToken: String, private val enabled
                 try {
                     indexes.add(false to request("/channels/${target.channelId}/application-command-index"))
                 } catch (error: CommandApiFailure) {
-                    // Some private channels have no integrations; retain the account app index.
                     if (error.status != 404) throw error
                 }
             }
@@ -65,6 +64,7 @@ internal class CommandApi(private val expectedToken: String, private val enabled
             for (i in 0 until commandArray.length()) {
                 val command = commandArray.getJSONObject(i)
                 if (command.optInt("type", 1) != target.type) continue
+                com.aliucord.Logger("AppCommands").info("CMD ${command.optString("name")} userIndex=$userInstalled contexts=${command.opt("contexts")} installs=${command.opt("integration_types")} dm=${command.opt("dm_permission")} appFound=${apps.containsKey(command.optString("application_id"))} available=${available(command, apps[command.optString("application_id")] ?: JSONObject(), target, userInstalled)}")
                 val app = apps[command.getString("application_id")] ?: continue
                 val installations = command.optJSONArray("integration_types")
                 if (userInstalled &&
