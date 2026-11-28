@@ -64,7 +64,6 @@ internal class CommandApi(private val expectedToken: String, private val enabled
             for (i in 0 until commandArray.length()) {
                 val command = commandArray.getJSONObject(i)
                 if (command.optInt("type", 1) != target.type) continue
-                com.aliucord.Logger("AppCommands").info("CMD ${command.optString("name")} userIndex=$userInstalled contexts=${command.opt("contexts")} installs=${command.opt("integration_types")} dm=${command.opt("dm_permission")} appFound=${apps.containsKey(command.optString("application_id"))} available=${available(command, apps[command.optString("application_id")] ?: JSONObject(), target, userInstalled)}")
                 val app = apps[command.getString("application_id")] ?: continue
                 val installations = command.optJSONArray("integration_types")
                 if (userInstalled &&
@@ -97,11 +96,10 @@ internal class CommandApi(private val expectedToken: String, private val enabled
         val context = if (target.guildId != 0L) {
             0
         } else {
-            val botId = app.optLong("bot_id", app.optJSONObject("bot")?.optLong("id") ?: 0L)
+            val botId = app.optString("bot_id", app.optJSONObject("bot")?.optString("id") ?: "").toLongOrNull() ?: 0L
             val isBotDm = channel.D() == 1 &&
                 botId != 0L &&
                 (channel.y()?.contains(botId) == true || channel.z()?.any { it.id == botId } == true)
-            com.aliucord.Logger("AppCommands").info("DM type=${channel.D()} appId=${app.optString("id")} bot_id=${app.opt("bot_id")} botObjectId=${app.optJSONObject("bot")?.opt("id")} botId=$botId recipientIds=${channel.y()} recipients=${channel.z()?.map { it.id }} isBotDm=$isBotDm")
             if (isBotDm) 1 else 2
         }
         val contexts = command.optJSONArray("contexts")
